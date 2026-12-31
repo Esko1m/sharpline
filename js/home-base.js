@@ -3,8 +3,6 @@
 // and an interactive Refuel & Repair / Bike & Plate prompt in front of it.
 
 export function createHomeBase({
-  scene,
-  THREE,
   world,
   ride,
   fuel,
@@ -13,10 +11,6 @@ export function createHomeBase({
   putBack,
   onWalkExit
 }) {
-  const {
-    Group, Mesh, BoxGeometry, ConeGeometry, PlaneGeometry,
-    MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, DoubleSide
-  } = THREE;
 
   const first = world.first?.() || { x: -490, z: 1055, heading: 0 };
   const houses = world.houses || [];
@@ -65,53 +59,6 @@ export function createHomeBase({
   const bayY = world.sample ? world.sample(bayX, bayZ).h : 0;
   // Face toward the road / starting point (or away from building)
   const yawOut = Math.atan2(bayX - targetHouse.x, bayZ - targetHouse.z);
-
-  // Small "HOME" post sign + warm lantern right beside the real building's front yard
-  const root = new Group();
-  const signOffset = 2.6;
-  const signX = bayX + Math.cos(yawOut) * signOffset;
-  const signZ = bayZ - Math.sin(yawOut) * signOffset;
-  const signY = world.sample ? world.sample(signX, signZ).h : bayY;
-  root.position.set(signX, signY, signZ);
-  root.rotation.y = yawOut;
-
-  const matWood = new MeshStandardMaterial({ color: 0x5c3d28, roughness: 0.88 });
-  const matBulb = new MeshStandardMaterial({
-    color: 0xfff3d1, emissive: 0xffd27a, emissiveIntensity: 1.5, roughness: 0.2
-  });
-
-  const post = new Mesh(new BoxGeometry(0.14, 2.3, 0.14), matWood);
-  post.position.set(0, 1.15, 0);
-  post.castShadow = true;
-  root.add(post);
-
-  const signCanvas = document.createElement('canvas');
-  signCanvas.width = 256;
-  signCanvas.height = 80;
-  const sctx = signCanvas.getContext('2d');
-  sctx.fillStyle = '#1b1e23';
-  sctx.fillRect(0, 0, 256, 80);
-  sctx.strokeStyle = '#ffbe55';
-  sctx.lineWidth = 5;
-  sctx.strokeRect(4, 4, 248, 72);
-  sctx.fillStyle = '#ffcf70';
-  sctx.font = 'bold 38px sans-serif';
-  sctx.textAlign = 'center';
-  sctx.textBaseline = 'middle';
-  sctx.fillText('HOME', 128, 42);
-  const signTex = new CanvasTexture(signCanvas);
-  const signMesh = new Mesh(
-    new PlaneGeometry(1.4, 0.44),
-    new MeshBasicMaterial({ map: signTex, side: DoubleSide })
-  );
-  signMesh.position.set(0, 2.05, 0.09);
-  root.add(signMesh);
-
-  const lantern = new Mesh(new ConeGeometry(0.18, 0.24, 8), matBulb);
-  lantern.position.set(0, 2.42, 0);
-  root.add(lantern);
-
-  scene.add(root);
 
   const bay = { x: bayX, z: bayZ };
 
@@ -215,7 +162,6 @@ export function createHomeBase({
     drawMapIcon,
     dispose() {
       removeEventListener('keydown', onKey);
-      scene.remove(root);
       if (promptEl) promptEl.hidden = true;
     }
   };
