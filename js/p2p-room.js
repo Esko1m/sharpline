@@ -240,7 +240,7 @@ export function initPrivateRooms() {
   const render = (extra = '') => {
     if (!statusEl) return;
     if (state.mode === 'public') {
-      statusEl.textContent = 'Public server';
+      statusEl.textContent = 'Solo (Offline)';
       if (leaveBtn) leaveBtn.hidden = true;
       if (copyBtn) copyBtn.hidden = true;
       if (hostBtn) hostBtn.hidden = false;
