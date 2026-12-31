@@ -589,7 +589,13 @@ dialog.chooser #bikes input, dialog.chooser #maps input { position: absolute; in
 #plate-bot { flex: 1; min-width: 72px; text-align: center; }
 #plate-style { width: 88px; padding: 0 6px; font-weight: 600; font-size: 16px; line-height: 1; text-transform: none; letter-spacing: 0; cursor: pointer; }
 #plate-style option { background: #14191e; color: #fff; }
-body[data-mode=menu] #menu #plate-row, body[data-mode=menu] #menu #plate-row * { pointer-events: auto; }
+body[data-mode=menu] #menu #plate-row, body[data-mode=menu] #menu #plate-row *, body[data-mode=menu] #menu #room-row, body[data-mode=menu] #menu #room-row * { pointer-events: auto; }
+#room-inputs { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; flex-wrap: nowrap; }
+#room-code { width: 68px; height: var(--row, 34px); padding: 0 6px; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; background: rgba(255,255,255,.1); color: #fff; font: inherit; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+#room-inputs button { height: var(--row, 34px); padding: 0 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.12); color: #fff; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+#room-inputs button:hover { background: rgba(255,255,255,.22); }
+#room-host { background: rgba(255,179,71,.22) !important; border-color: rgba(255,179,71,.45) !important; color: #ffd48a !important; }
+#room-status { font-size: 13px; color: rgba(255,255,255,.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 </style>
 <style>#tests, #hide-tools, #keys, #lean { display: none !important; } /* tools, keys, and lean panels removed */</style>
 </head>
@@ -657,6 +663,7 @@ body[data-mode=menu] #menu #plate-row, body[data-mode=menu] #menu #plate-row * {
     <div class="row" id="bike-row" role="radiogroup" aria-label="Motorcycle" title="Each looks, rides and sounds as itself" hidden><span>Motorcycle</span><div class="options" id="bikes"></div></div>
     <div class="row" id="helmet-row" role="radiogroup" aria-label="Helmet colour"><span>Helmet</span><div id="helmets"></div></div>
     <div class="row" id="plate-row"><span>Plate</span><div id="plate-inputs"><input id="plate-top" maxlength="4" placeholder="KL" autocomplete="off" spellcheck="false" aria-label="Plate top"><input id="plate-bot" maxlength="8" placeholder="CC 424" autocomplete="off" spellcheck="false" aria-label="Plate bottom"><select id="plate-style" aria-label="Plate style"><option value="white">White</option><option value="yellow">Yellow</option><option value="black">Black</option></select></div></div>
+    <div class="row" id="room-row"><span>Room</span><div id="room-inputs"><input id="room-code" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Private room code"><button id="room-host" type="button">Host</button><button id="room-join" type="button">Join</button><button id="room-copy" type="button" hidden>Copy link</button><button id="room-leave" type="button" hidden>Leave</button><span id="room-status">Public server</span></div></div>
     <small id="credit" hidden></small>
   </div>
   <div id="now" aria-label="Settings now" role="group"></div>
@@ -757,6 +764,7 @@ body[data-mode=menu] #menu #plate-row, body[data-mode=menu] #menu #plate-row * {
 <nav id="bar"><p id="riding-all" class="riding" role="status" translate="no"></p><div id="languages" role="group" aria-label="Language" translate="no"><button lang="en" title="English" data-language="en">EN</button><button lang="pl" title="Polski" data-language="pl">PL</button><button lang="be-tarask" title="Беларуская" data-language="be">БЕ</button></div><button class="r" id="reset-view" data-act="resetView" hidden>Reset view</button><button class="r at-home" id="t-log" translate="no" data-act="save" hidden>Save log</button><button class="r workshop" id="hide-tools" translate="no" hidden>Hide tools</button><button class="r in-lesson" id="restart-lesson">Restart lesson</button><button class="r" data-act="camera">Camera</button><button id="full">Fullscreen</button><button class="r" data-act="pause">Settings</button></nav>
 <div id="human"></div>
 <div id="load" class="layer"><div id="load-mark"><img src="brand/plate.png" width="640" height="507" alt="Sharpline"></div><p id="load-text" role="status">Loading</p><i><span id="load-bar"></span></i></div>
+<script type="module">import {initPrivateRooms} from './js/p2p-room.js'; initPrivateRooms();</script>
 <script type="module" src="js/main.js"></script>
 <script src="js/glass-menu.js"></script>
 </body>

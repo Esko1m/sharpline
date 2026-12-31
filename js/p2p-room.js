@@ -1,0 +1,281 @@
+// Peer-to-peer private rooms hosted directly from a player's browser via WebRTC (PeerJS).
+const PEER_CDN = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+const PREFIX = 'sharpline-room-';
+
+let peerJsPromise = null;
+function loadPeerJS() {
+  if (globalThis.Peer) return Promise.resolve(globalThis.Peer);
+  if (!peerJsPromise) {
+    peerJsPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = PEER_CDN;
+      s.onload = () => resolve(globalThis.Peer);
+      s.onerror = () => { peerJsPromise = null; reject(new Error('Could not load PeerJS')); };
+      document.head.appendChild(s);
+    });
+  }
+  return peerJsPromise;
+}
+
+function makeCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+class LocalLoopbackSocket {
+  constructor(hub) {
+    this.hub = hub;
+    this.binaryType = 'arraybuffer';
+    this.readyState = 0;
+    this.onopen = null;
+    this.onmessage = null;
+    this.onclose = null;
+    this.onerror = null;
+    this.id = 'host-' + Math.random().toString(36).slice(2, 8);
+    setTimeout(() => {
+      this.readyState = 1;
+      this.hub.attachLocal(this);
+      this.onopen?.();
+    }, 0);
+  }
+  send(data) {
+    if (this.readyState !== 1) return;
+    this.hub.handleFrom(this.id, data, msg => {
+      if (this.readyState === 1) this.onmessage?.({ data: msg });
+    });
+  }
+  close() {
+    if (this.readyState === 3) return;
+    this.readyState = 3;
+    this.hub.removeRider(this.id);
+    this.onclose?.({ code: 1000 });
+  }
+}
+
+class PeerClientSocket {
+  constructor(roomCode, onCount) {
+    this.roomCode = roomCode;
+    this.onCount = onCount;
+    this.binaryType = 'arraybuffer';
+    this.readyState = 0;
+    this.onopen = null;
+    this.onmessage = null;
+    this.onclose = null;
+    this.onerror = null;
+    this.peer = null;
+    this.conn = null;
+    this._connect();
+  }
+  async _connect() {
+    try {
+      const Peer = await loadPeerJS();
+      this.peer = new Peer();
+      this.peer.on('open', () => {
+        if (this.readyState === 3) return;
+        const conn = this.peer.connect(PREFIX + this.roomCode, { reliable: false });
+        this.conn = conn;
+        conn.on('open', () => {
+          this.readyState = 1;
+          this.onopen?.();
+        });
+        conn.on('data', data => {
+          if (this.readyState !== 1) return;
+          if (typeof data === 'string' && data !== 'pong') {
+            try {
+              const p = JSON.parse(data);
+              if (p.riders) this.onCount?.(p.riders.length);
+            } catch {}
+          }
+          this.onmessage?.({ data });
+        });
+        conn.on('close', () => this.close(1006));
+        conn.on('error', () => this.close(1006));
+      });
+      this.peer.on('error', () => this.close(1006));
+    } catch {
+      this.close(1006);
+    }
+  }
+  send(data) {
+    if (this.readyState === 1 && this.conn?.open) this.conn.send(data);
+  }
+  close(code = 1000) {
+    if (this.readyState === 3) return;
+    this.readyState = 3;
+    try { this.conn?.close(); } catch {}
+    try { this.peer?.destroy(); } catch {}
+    this.onclose?.({ code });
+  }
+}
+
+class HostHub {
+  constructor(code, onStatus) {
+    this.code = code;
+    this.onStatus = onStatus;
+    this.peer = null;
+    this.clients = new Map(); // id -> { number, rider, send }
+    this.nextNum = 1;
+    this._init();
+  }
+  async _init() {
+    try {
+      const Peer = await loadPeerJS();
+      this.peer = new Peer(PREFIX + this.code);
+      this.peer.on('open', () => this.onStatus?.('hosting', this.clients.size));
+      this.peer.on('connection', conn => {
+        const cid = 'p-' + Math.random().toString(36).slice(2, 9);
+        conn.on('open', () => {
+          this.clients.set(cid, { number: this.nextNum++, rider: null, send: d => conn.open && conn.send(d) });
+          this.onStatus?.('hosting', this.clients.size);
+        });
+        conn.on('data', data => this.handleFrom(cid, data, d => conn.open && conn.send(d)));
+        conn.on('close', () => this.removeRider(cid));
+        conn.on('error', () => this.removeRider(cid));
+      });
+      this.peer.on('error', err => this.onStatus?.('error', 0, err?.type || 'error'));
+    } catch (err) {
+      this.onStatus?.('error', 0, err?.message || 'error');
+    }
+  }
+  attachLocal(sock) {
+    this.clients.set(sock.id, {
+      number: this.nextNum++,
+      rider: null,
+      send: d => sock.readyState === 1 && sock.onmessage?.({ data: d })
+    });
+    this.onStatus?.('hosting', this.clients.size);
+  }
+  removeRider(id) {
+    if (!this.clients.delete(id)) return;
+    this.broadcastRiders();
+    this.onStatus?.('hosting', this.clients.size);
+  }
+  broadcastRiders() {
+    const list = [];
+    for (const c of this.clients.values()) {
+      if (c.rider) list.push({ number: c.number, ...c.rider });
+    }
+    for (const c of this.clients.values()) {
+      c.send(JSON.stringify({ riders: list, place: 0, room: this.code }));
+    }
+  }
+  handleFrom(id, data, reply) {
+    if (data === 'ping') { reply('pong'); return; }
+    let msg;
+    try { msg = typeof data === 'string' ? JSON.parse(data) : null; } catch { return; }
+    if (!msg) return;
+    const sender = this.clients.get(id);
+    if (!sender) return;
+    if (msg.me) {
+      sender.rider = { ...msg.me, isPacked: false };
+      this.broadcastRiders();
+      return;
+    }
+    const fromId = sender.rider?.id || id;
+    const packet = JSON.stringify({ heard: [{ from: fromId, ...msg }] });
+    for (const [oid, other] of this.clients) {
+      if (oid !== id) other.send(packet);
+    }
+  }
+  destroy() {
+    try { this.peer?.destroy(); } catch {}
+    this.clients.clear();
+  }
+}
+
+export function initPrivateRooms() {
+  const input = document.getElementById('room-code');
+  const hostBtn = document.getElementById('room-host');
+  const joinBtn = document.getElementById('room-join');
+  const leaveBtn = document.getElementById('room-leave');
+  const copyBtn = document.getElementById('room-copy');
+  const statusEl = document.getElementById('room-status');
+
+  const state = { active: false, mode: 'public', code: '', hub: null };
+
+  const render = (extra = '') => {
+    if (!statusEl) return;
+    if (state.mode === 'public') {
+      statusEl.textContent = 'Public server';
+      if (leaveBtn) leaveBtn.hidden = true;
+      if (copyBtn) copyBtn.hidden = true;
+      if (hostBtn) hostBtn.hidden = false;
+      if (joinBtn) joinBtn.hidden = false;
+      if (input) input.disabled = false;
+    } else {
+      statusEl.textContent = state.mode === 'host'
+        ? `Hosting ${state.code}${extra ? ' · ' + extra : ''}`
+        : `Room ${state.code}${extra ? ' · ' + extra : ''}`;
+      if (leaveBtn) leaveBtn.hidden = false;
+      if (copyBtn) copyBtn.hidden = state.mode !== 'host';
+      if (hostBtn) hostBtn.hidden = true;
+      if (joinBtn) joinBtn.hidden = true;
+      if (input) { input.value = state.code; input.disabled = true; }
+    }
+  };
+
+  const leave = () => {
+    state.hub?.destroy();
+    state.hub = null;
+    state.active = false;
+    state.mode = 'public';
+    state.code = '';
+    const u = new URL(location.href);
+    u.searchParams.delete('room');
+    history.replaceState(null, '', u);
+    render();
+  };
+
+  const startHost = (code = makeCode()) => {
+    leave();
+    state.active = true;
+    state.mode = 'host';
+    state.code = code.toUpperCase();
+    const u = new URL(location.href);
+    u.searchParams.set('room', state.code);
+    history.replaceState(null, '', u);
+    state.hub = new HostHub(state.code, (st, count, err) => {
+      if (st === 'error') { render(err); return; }
+      render(count ? `${count} in room` : 'waiting');
+    });
+    render('starting…');
+  };
+
+  const joinRoom = code => {
+    const clean = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    if (!clean) return;
+    leave();
+    state.active = true;
+    state.mode = 'client';
+    state.code = clean;
+    const u = new URL(location.href);
+    u.searchParams.set('room', state.code);
+    history.replaceState(null, '', u);
+    render('connecting…');
+  };
+
+  hostBtn?.addEventListener('click', () => startHost());
+  joinBtn?.addEventListener('click', () => joinRoom(input?.value));
+  leaveBtn?.addEventListener('click', leave);
+  copyBtn?.addEventListener('click', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('room', state.code);
+    navigator.clipboard?.writeText(url.toString()).catch(() => {});
+    if (copyBtn) { copyBtn.textContent = 'Copied!'; setTimeout(() => { copyBtn.textContent = 'Copy link'; }, 1500); }
+  });
+
+  const urlCode = new URLSearchParams(location.search).get('room');
+  if (urlCode) joinRoom(urlCode);
+  else render();
+
+  globalThis.__sharplineRoom = {
+    get active() { return state.active; },
+    get code() { return state.code; },
+    createSocket() {
+      if (state.mode === 'host' && state.hub) return new LocalLoopbackSocket(state.hub);
+      return new PeerClientSocket(state.code, n => render(`${n} in room`));
+    }
+  };
+}
