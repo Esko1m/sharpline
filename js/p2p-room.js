@@ -169,7 +169,7 @@ class HostHub {
       this.peer.on('connection', conn => {
         const cid = 'p-' + Math.random().toString(36).slice(2, 9);
         conn.on('open', () => {
-          this.clients.set(cid, { number: this.nextNum++, rider: null, send: d => conn.open && conn.send(d) });
+          this.clients.set(cid, { number: this.nextNum++, rider: null, isOpen: () => conn.open, send: d => conn.open && conn.send(d) });
           this.onStatus?.('hosting', this.clients.size);
         });
         conn.on('data', data => this.handleFrom(cid, data, d => conn.open && conn.send(d)));
@@ -185,6 +185,7 @@ class HostHub {
     this.clients.set(sock.id, {
       number: this.nextNum++,
       rider: null,
+      isOpen: () => sock.readyState === 1,
       send: d => queueMicrotask(() => { if (sock.readyState === 1) sock.onmessage?.({ data: d }); })
     });
     this.onStatus?.('hosting', this.clients.size);
@@ -195,6 +196,9 @@ class HostHub {
     this.onStatus?.('hosting', this.clients.size);
   }
   broadcastRiders() {
+    for (const [cid, c] of this.clients) {
+      if (c.isOpen && !c.isOpen()) this.clients.delete(cid);
+    }
     const all = [];
     for (const c of this.clients.values()) {
       if (c.rider) all.push({ number: c.number, ...c.rider });
