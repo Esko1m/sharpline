@@ -163,7 +163,7 @@ export function createHomeBase({
     z: homeZ - lx * sinY + lz * cosY
   });
   const bay = toWorld(2.8, 0.4);
-  const spawnSpot = toWorld(2.8, 3.8);
+  const spawnSpot = toWorld(2.8, 2.2);
 
   // Local collision boxes (cottage + garage back/right walls, keeping bay open!)
   const cosN = Math.cos(-homeYaw), sinN = Math.sin(-homeYaw);
@@ -206,6 +206,7 @@ export function createHomeBase({
   function teleportHome() {
     if (!ride?.s) return;
     if (ride.walk?.active) onWalkExit?.();
+    putBack?.();
     const s = ride.s;
     const sy = world.sample ? world.sample(spawnSpot.x, spawnSpot.z).h : homeY;
     s.x = spawnSpot.x;
@@ -216,7 +217,6 @@ export function createHomeBase({
     s.lean = 0;
     s.steer = 0;
     s.crashed = false;
-    putBack?.();
     toast?.show?.('Arrived at Home Garage', 2.5);
   }
 
@@ -247,7 +247,7 @@ export function createHomeBase({
     const px = ride?.walk?.active ? ride.walk.x : ride?.s?.x ?? 0;
     const pz = ride?.walk?.active ? ride.walk.z : ride?.s?.z ?? 0;
     const dist = Math.hypot(px - bay.x, pz - bay.z);
-    insideZone = isRideMode && dist < 9.5;
+    insideZone = isRideMode && dist < 11;
     if (promptEl) promptEl.hidden = !insideZone;
   }
 
