@@ -119,7 +119,7 @@ class PeerClientSocket {
           if (typeof data === 'string' && data !== 'pong') {
             try {
               const p = JSON.parse(data);
-              if (p.riders) this.onStatus?.(`${p.riders.length} in room`);
+              if (p.riders) this.onStatus?.(`${p.riders.length + 1} in room`);
             } catch {}
           }
           this.onmessage?.({ data });
@@ -195,12 +195,14 @@ class HostHub {
     this.onStatus?.('hosting', this.clients.size);
   }
   broadcastRiders() {
-    const list = [];
+    const all = [];
     for (const c of this.clients.values()) {
-      if (c.rider) list.push({ number: c.number, ...c.rider });
+      if (c.rider) all.push({ number: c.number, ...c.rider });
     }
     for (const c of this.clients.values()) {
-      c.send(JSON.stringify({ riders: list, place: 0, room: this.code }));
+      const others = all.filter(r => r.number !== c.number);
+      const place = all.findIndex(r => r.number === c.number);
+      c.send(JSON.stringify({ riders: others, place: Math.max(0, place), room: this.code }));
     }
   }
   handleFrom(id, data, reply) {
