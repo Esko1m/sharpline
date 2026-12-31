@@ -66,7 +66,7 @@ class LocalLoopbackSocket {
   send(data) {
     if (this.readyState !== 1) return;
     this.hub.handleFrom(this.id, data, msg => {
-      if (this.readyState === 1) this.onmessage?.({ data: msg });
+      queueMicrotask(() => { if (this.readyState === 1) this.onmessage?.({ data: msg }); });
     });
   }
   close() {
@@ -185,7 +185,7 @@ class HostHub {
     this.clients.set(sock.id, {
       number: this.nextNum++,
       rider: null,
-      send: d => sock.readyState === 1 && sock.onmessage?.({ data: d })
+      send: d => queueMicrotask(() => { if (sock.readyState === 1) sock.onmessage?.({ data: d }); })
     });
     this.onStatus?.('hosting', this.clients.size);
   }
