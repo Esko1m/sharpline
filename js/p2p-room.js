@@ -1,6 +1,29 @@
 // Peer-to-peer private rooms hosted directly from a player's browser via WebRTC (PeerJS).
 const PEER_CDN = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
 const PREFIX = 'sharpline-room-';
+const ICE_CONFIG = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:global.stun.twilio.com:3478' },
+    {
+      urls: 'turn:openrelay.metered.ca:80',
+      username: 'openrelayproject',
+      credential: 'openrelayproject'
+    },
+    {
+      urls: 'turn:openrelay.metered.ca:443',
+      username: 'openrelayproject',
+      credential: 'openrelayproject'
+    },
+    {
+      urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+      username: 'openrelayproject',
+      credential: 'openrelayproject'
+    }
+  ]
+};
 
 let peerJsPromise = null;
 function loadPeerJS() {
@@ -55,9 +78,9 @@ class LocalLoopbackSocket {
 }
 
 class PeerClientSocket {
-  constructor(roomCode, onCount) {
+  constructor(roomCode, onStatus) {
     this.roomCode = roomCode;
-    this.onCount = onCount;
+    this.onStatus = onStatus;
     this.binaryType = 'arraybuffer';
     this.readyState = 0;
     this.onopen = null;
@@ -66,18 +89,29 @@ class PeerClientSocket {
     this.onerror = null;
     this.peer = null;
     this.conn = null;
+    this._timer = null;
     this._connect();
   }
   async _connect() {
     try {
+      this.onStatus?.('loading…');
       const Peer = await loadPeerJS();
-      this.peer = new Peer();
+      this.peer = new Peer({ config: ICE_CONFIG, debug: 0 });
+      this._timer = setTimeout(() => {
+        if (this.readyState === 0) {
+          this.onStatus?.('timeout (check host)');
+          this.close(1006);
+        }
+      }, 15000);
       this.peer.on('open', () => {
         if (this.readyState === 3) return;
-        const conn = this.peer.connect(PREFIX + this.roomCode, { reliable: false });
+        this.onStatus?.('handshaking…');
+        const conn = this.peer.connect(PREFIX + this.roomCode, { reliable: true });
         this.conn = conn;
         conn.on('open', () => {
+          clearTimeout(this._timer);
           this.readyState = 1;
+          this.onStatus?.('connected');
           this.onopen?.();
         });
         conn.on('data', data => {
@@ -85,16 +119,23 @@ class PeerClientSocket {
           if (typeof data === 'string' && data !== 'pong') {
             try {
               const p = JSON.parse(data);
-              if (p.riders) this.onCount?.(p.riders.length);
+              if (p.riders) this.onStatus?.(`${p.riders.length} in room`);
             } catch {}
           }
           this.onmessage?.({ data });
         });
         conn.on('close', () => this.close(1006));
-        conn.on('error', () => this.close(1006));
+        conn.on('error', err => {
+          this.onStatus?.(err?.type || 'conn error');
+          this.close(1006);
+        });
       });
-      this.peer.on('error', () => this.close(1006));
+      this.peer.on('error', err => {
+        this.onStatus?.(err?.type === 'peer-unavailable' ? 'host offline' : (err?.type || 'net error'));
+        this.close(1006);
+      });
     } catch {
+      this.onStatus?.('failed');
       this.close(1006);
     }
   }
@@ -103,6 +144,7 @@ class PeerClientSocket {
   }
   close(code = 1000) {
     if (this.readyState === 3) return;
+    clearTimeout(this._timer);
     this.readyState = 3;
     try { this.conn?.close(); } catch {}
     try { this.peer?.destroy(); } catch {}
@@ -122,7 +164,7 @@ class HostHub {
   async _init() {
     try {
       const Peer = await loadPeerJS();
-      this.peer = new Peer(PREFIX + this.code);
+      this.peer = new Peer(PREFIX + this.code, { config: ICE_CONFIG, debug: 0 });
       this.peer.on('open', () => this.onStatus?.('hosting', this.clients.size));
       this.peer.on('connection', conn => {
         const cid = 'p-' + Math.random().toString(36).slice(2, 9);
@@ -253,7 +295,7 @@ export function initPrivateRooms() {
     const u = new URL(location.href);
     u.searchParams.set('room', state.code);
     history.replaceState(null, '', u);
-    render('connecting…');
+    render('ready · click Ride');
   };
 
   hostBtn?.addEventListener('click', () => startHost());
@@ -275,7 +317,7 @@ export function initPrivateRooms() {
     get code() { return state.code; },
     createSocket() {
       if (state.mode === 'host' && state.hub) return new LocalLoopbackSocket(state.hub);
-      return new PeerClientSocket(state.code, n => render(`${n} in room`));
+      return new PeerClientSocket(state.code, msg => render(msg));
     }
   };
 }
