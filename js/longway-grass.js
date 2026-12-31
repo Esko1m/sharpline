@@ -30,8 +30,8 @@ export function createLongwayGrass({
     return seed / 4294967296;
   };
 
-  // Clump geometry: 22 triangular blades per clump with dark olive base -> bright sunlit tips
-  const blades = 22, hMin = 0.2, hMax = 0.72, spread = 0.7;
+  // Clump geometry: 28 triangular blades per clump with dark olive base -> bright sunlit tips
+  const blades = 28, hMin = 0.22, hMax = 0.78, spread = 0.75;
   const pos = [], nor = [], col = [];
   for (let b = 0; b < blades; b++) {
     const a = rnd() * 6.2831853;
@@ -39,7 +39,7 @@ export function createLongwayGrass({
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
     const h = hMin + rnd() * (hMax - hMin);
     const ry = rnd() * 3.1415926;
-    const w = 0.022;
+    const w = 0.026;
     const dx = Math.cos(ry) * w, dz = Math.sin(ry) * w;
     const lx = (rnd() - 0.5) * h * 0.6, lz = (rnd() - 0.5) * h * 0.6;
     pos.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x + lx, h, z + lz);
@@ -69,7 +69,7 @@ export function createLongwayGrass({
       float sw = sin(uT * 1.7 + wp.x * .11 + wp.z * .07) + .5 * sin(uT * 3.1 + wp.z * .2);
       float hw = max(position.y, 0.);
       transformed.x += sw * 0.1200 * hw;
-      transformed.y *= 1. - smoothstep(40.3, 62.0, distance(wp.xz, cameraPosition.xz));`
+      transformed.y *= 1. - smoothstep(56.0, 84.0, distance(wp.xz, cameraPosition.xz));`
     );
     s.fragmentShader = s.fragmentShader.replace(
       '#include <normal_fragment_begin>',
@@ -95,7 +95,7 @@ export function createLongwayGrass({
   const GT = 18;
   const gtiles = new Map();
   const gfree = [];
-  const gcount = 300;
+  const gcount = 700;
   let firstFill = true;
 
   function fillGrass(im, tx, tz) {
@@ -146,7 +146,7 @@ export function createLongwayGrass({
   return {
     update(pos3) {
       if (!pos3) return;
-      const grange = globalThis.__slLow ? 2 : 3;
+      const grange = globalThis.__slLow ? 3 : 4;
       const cx = Math.floor(pos3.x / GT), cz = Math.floor(pos3.z / GT);
       for (const [k, m] of gtiles) {
         const [a, b] = k.split(',').map(Number);
@@ -156,7 +156,7 @@ export function createLongwayGrass({
           m.visible = false;
         }
       }
-      let budget = firstFill ? 999 : 3;
+      let budget = firstFill ? 999 : 5;
       firstFill = false;
       for (let r = 0; r <= grange; r++) {
         for (let i = -r; i <= r; i++) {
@@ -166,7 +166,7 @@ export function createLongwayGrass({
             if (gtiles.has(k)) continue;
             let m = gfree.pop();
             if (!m) {
-              m = new InstancedMesh(grassG, grassMat, 460);
+              m = new InstancedMesh(grassG, grassMat, 750);
               m.receiveShadow = true;
               m.frustumCulled = true;
               scene.add(m);
