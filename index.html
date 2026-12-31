@@ -482,11 +482,11 @@ body[data-mode=menu] #menu > :is(h1, #hv-brand, #hv-place, #glass, .lab) { width
 #menu #starts #ride::after { content: 'Enter'; margin-left: auto; padding: 2px 10px; font-size: 14px; border: 1px solid rgba(16,21,28,.3); border-radius: 6px; }
 #menu #starts #ride:hover { background: #fff; }
 
-#menu #card-bike, #menu #card-map, #menu #open-lessons, #menu #ride-bots, #menu #open-profile, #menu #open-settings { position: relative; display: flex; flex: none; align-items: center; gap: 16px; width: 100%; max-width: none; min-height: var(--row); margin: 0; padding: 0 14px; text-align: left; font-size: 18px; font-weight: 600; line-height: 1.1; color: var(--white, #fff); background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.14); border-radius: 0; clip-path: none; }
+#menu #card-bike, #menu #card-map, #menu #open-lessons, #menu #ride-bots, #menu #open-profile, #menu #open-settings { position: relative; display: flex; flex: none; align-items: center; gap: 14px !important; width: 100%; max-width: none; min-height: 40px; margin: 0 !important; padding: 0 14px !important; text-align: left; font-size: 17px; font-weight: 600; line-height: 1.1; color: var(--white, #fff); background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.14); border-radius: 0; clip-path: none; box-sizing: border-box; }
 #menu #card-bike:hover:not(:disabled), #menu #card-map:hover:not(:disabled), #menu #open-lessons:hover:not(:disabled), #menu #ride-bots:hover:not(:disabled), #menu #open-profile:hover:not(:disabled), #menu #open-settings:hover:not(:disabled) { background: var(--glass-hi); }
 #menu #card-bike::before, #menu #card-map::before, #menu #open-lessons::before, #menu #ride-bots::before, #menu #open-profile::before, #menu #open-settings::before { content: ''; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
 #menu #card-bike { order: 2; } #menu #card-map { order: 3; }
-#menu #rider { order: 4; margin: 0; padding: 4px 14px; border-bottom: 1px solid rgba(255,255,255,.14); font-size: 16px; }
+#menu #rider { order: 4; margin: 0; padding: 8px 14px; border-bottom: 1px solid rgba(255,255,255,.14); font-size: 15px; display: flex; flex-direction: column; gap: 6px; }
 #menu #starts #ride-bots { order: 5; } #menu #starts #open-lessons { order: 6; } #menu #starts #open-profile { order: 7; }
 #menu #hv-gfx { order: 8; } #menu #starts #open-settings { order: 9; border-bottom: 0; }
 #menu #cards button small { order: 1; font-size: 18px; font-weight: 600; color: inherit; }
@@ -495,21 +495,21 @@ body[data-mode=menu] #menu > :is(h1, #hv-brand, #hv-place, #glass, .lab) { width
 #menu #cards i { width: 12px; height: 12px; }
 #menu #starts .go small { margin-left: auto; font-size: 15px; font-weight: 500; opacity: .75; }
 #menu #starts .go:disabled { color: rgba(255,255,255,.45); background: none; }
-#menu #rider .row { min-height: calc(var(--row) - 8px); }
-#menu #rider .row > span { width: 84px; color: rgba(255,255,255,.72); }
-#menu #name { width: 100%; flex: 1; background: var(--glass); border: 1px solid var(--edge); border-radius: 9px; padding: 3px 10px; }
+#menu #rider .row { display: flex; align-items: center; gap: 12px; min-height: 36px; margin: 0; }
+#menu #rider .row > span { width: 76px; flex: none; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.72); }
+#menu #name { width: 100%; flex: 1; height: 34px; box-sizing: border-box; background: var(--glass); border: 1px solid var(--edge); border-radius: 8px; padding: 0 10px; font-size: 14px; }
 #menu #name-row > span { flex: none; }
 #menu #helmets { flex-wrap: nowrap; } #menu #helmets label { width: 26px; height: 26px; }
 #menu #helmets label:has(:checked) { box-shadow: 0 0 0 2px #fff; }
 
-#hv-gfx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 8px 4px 4px; padding: 3px; border: 1px solid var(--edge); border-radius: 12px; }
-#menu #hv-gfx button { min-height: calc(var(--row) - 12px); font-size: 15px; font-weight: 600; border-radius: 9px; pointer-events: auto; }
+#hv-gfx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 8px 6px 4px; padding: 3px; border: 1px solid var(--edge); border-radius: 12px; }
+#menu #hv-gfx button { min-height: 32px; font-size: 14px; font-weight: 600; border-radius: 9px; pointer-events: auto; }
 #menu #hv-gfx button:hover { background: var(--glass-hi); }
 #menu #hv-gfx button[aria-pressed=true] { color: #10151c; background: rgba(255,255,255,.86); }
 body[data-mode=menu] #menu #cards button { pointer-events: auto; }
 
 /* accounts and feedback: a small row at the foot of the panel */
-#menu #starts .together { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; order: 10; }
+#menu #starts .together { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 4px; order: 10; padding: 4px 6px 0; }
 #menu #starts .together .go { flex: 1 1 auto; width: auto; min-height: 30px; margin: 0; padding: 3px 8px; clip-path: none; font-size: 14px; font-weight: 600; white-space: nowrap; color: rgba(255,255,255,.82); background: none; border: 0; border-radius: 8px; }
 #menu #starts .together .go:hover { color: #fff; background: var(--glass-hi); }
 #menu #rights { position: absolute; left: clamp(16px, 5.6vw, 108px); right: auto; bottom: 16px; }
@@ -561,8 +561,8 @@ dialog.chooser[open] { display: flex; flex-direction: column; }
 dialog.chooser header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 10px; }
 dialog.chooser h2 { font-size: 30px; }
 dialog.chooser .scrolls { overflow-y: auto; min-height: 0; padding: 4px 20px 20px; }
-dialog.chooser .row { min-height: 46px; gap: 12px; } dialog.chooser .row > span { width: 92px; flex: none; }
-dialog.chooser #bikes, dialog.chooser #maps .options { display: flex; flex-wrap: wrap; gap: 6px; }
+dialog.chooser .row { min-height: 46px; gap: 12px; align-items: flex-start; padding: 6px 0; } dialog.chooser .row > span { width: 84px; flex: none; padding-top: 6px; }
+dialog.chooser #bikes, dialog.chooser #maps .options { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
 dialog.chooser #helmets { flex-wrap: wrap; gap: 4px; }
 dialog.chooser #bikes .painted { display: flex; align-items: center; border-radius: 8px; background: var(--glass); }
 dialog.chooser #bikes .painted > label { background: none; } dialog.chooser #bikes .painted:has(> label > :checked) { background: rgba(255,255,255,.86); color: #10151c; }
@@ -584,18 +584,18 @@ dialog.chooser #bikes input, dialog.chooser #maps input { position: absolute; in
 @media (max-width: 700px) { :root { --row: 34px; } #menu h1 { font-size: 44px; } }
 @media (max-height: 560px) and (min-width: 701px) { #menu #card-bike i { display: none; } #menu #card-bike small { font-size: 15px; } #menu #glass #cards button { padding: 0 8px; } }
 #plate-inputs { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
-#plate-inputs :is(input, select) { height: var(--row, 34px); padding: 0 8px; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; background: rgba(255,255,255,.1); color: #fff; font: inherit; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; min-width: 0; }
-#plate-top { width: 58px; text-align: center; }
+#plate-inputs :is(input, select) { height: 34px; box-sizing: border-box; padding: 0 8px; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; min-width: 0; }
+#plate-top { width: 54px; text-align: center; }
 #plate-bot { flex: 1; min-width: 72px; text-align: center; }
-#plate-style { width: 88px; padding: 0 6px; font-weight: 600; font-size: 16px; line-height: 1; text-transform: none; letter-spacing: 0; cursor: pointer; }
+#plate-style { width: 84px; padding: 0 6px; font-weight: 600; font-size: 14px; line-height: normal; text-transform: none; letter-spacing: 0; cursor: pointer; }
 #plate-style option { background: #14191e; color: #fff; }
 body[data-mode=menu] #menu #plate-row, body[data-mode=menu] #menu #plate-row *, body[data-mode=menu] #menu #room-row, body[data-mode=menu] #menu #room-row * { pointer-events: auto; }
 #room-inputs { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; flex-wrap: nowrap; }
-#room-code { width: 68px; height: var(--row, 34px); padding: 0 6px; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; background: rgba(255,255,255,.1); color: #fff; font: inherit; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
-#room-inputs button { height: var(--row, 34px); padding: 0 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.12); color: #fff; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+#room-code { width: 64px; height: 34px; box-sizing: border-box; padding: 0 6px; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+#room-inputs button { height: 34px; box-sizing: border-box; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.12); color: #fff; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 #room-inputs button:hover { background: rgba(255,255,255,.22); }
 #room-host { background: rgba(255,179,71,.22) !important; border-color: rgba(255,179,71,.45) !important; color: #ffd48a !important; }
-#room-status { font-size: 13px; color: rgba(255,255,255,.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#room-status { margin-left: 2px; font-size: 12px; color: rgba(255,255,255,.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #home-btn { padding: 4px 10px; border: 1px solid rgba(255,207,112,.45); border-radius: 999px; background: rgba(255,190,85,.18); color: #ffd48a; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 #home-btn:hover { background: rgba(255,190,85,.32); }
 #home-prompt { position: fixed; left: 50%; bottom: calc(22px + var(--sb)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 14px; background: rgba(16,20,26,.84); border: 1px solid rgba(255,207,112,.45); backdrop-filter: blur(10px); color: #fff; font-size: 14px; box-shadow: 0 8px 28px rgba(0,0,0,.45); z-index: 20; }
