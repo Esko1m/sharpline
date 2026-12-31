@@ -213,8 +213,14 @@ class HostHub {
     if (msg.me) {
       sender.rider = { ...msg.me, isPacked: false };
       this.broadcastRiders();
+      for (const [oid, other] of this.clients) {
+        if (oid !== id && other.lastState) {
+          reply(JSON.stringify({ heard: [{ from: other.rider?.id || oid, ...other.lastState }] }));
+        }
+      }
       return;
     }
+    if (msg.state) sender.lastState = msg;
     const fromId = sender.rider?.id || id;
     const packet = JSON.stringify({ heard: [{ from: fromId, ...msg }] });
     for (const [oid, other] of this.clients) {
